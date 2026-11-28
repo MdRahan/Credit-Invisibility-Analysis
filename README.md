@@ -21,3 +21,13 @@ The model utilizes a Random Forest Classifier to analyze a dataset of 307,511 sa
 1. Clone this repository.
 2. Upload the application_train.csv dataset to the root directory.
 3. Run the main.py script.
+
+### 🚀 Quick Start Guide
+To verify the model's functionality without downloading the full 300k-row dataset:
+1. Download the sample_data.csv provided in this repository.
+2. In the main.py script, change the data loading line to: 
+   df = pd.read_csv('sample_data.csv')
+3. Run the script to see the model generate predictions and the Feature Importance grapresult.
+4. Make sure to change the file name in the code and match it with the actual file name you want to test(i.e. sample_data.csv) to get the result
+
+   
