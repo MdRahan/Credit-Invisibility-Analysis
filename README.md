@@ -1,7 +1,7 @@
 # Pricing the Invisible: A Machine Learning Prototype for Algorithmic Credit Scoring Beyond Formal Collateral
 
 ## Overview
-This repository hosts the empirical prototype for the independent research paper *"Pricing the Invisible: A Machine Learning Prototype for Algorithmic Credit Scoring Beyond Formal Collateral."* 
+This repository hosts the empirical prototype for the independent research paper *"Pricing the Invisible: A Machine Learning Prototype for Algorithmic Credit Scoring Beyond Formal Collateral."*
 
 The project evaluates whether non-traditional behavioral and demographic proxies can predict creditworthiness for "credit-invisible" borrowers who lack formal banking histories.
 
@@ -21,5 +21,17 @@ The project evaluates whether non-traditional behavioral and demographic proxies
 ## Quick Start
 
 ### 1. Install Dependencies
-```bash
 pip install -r requirements.txt
+
+### 2. Run a Quick Verification Test (Uses `sample_data.csv`)
+python main.py
+
+### 3. Reproduce Exact Paper Benchmark (Requires Kaggle's `application_train.csv`)
+Place application_train.csv in the root directory and run:
+python main.py --data application_train.csv
+
+### 4. Test on Any Unseen CSV Dataset
+python main.py --data your_dataset.csv --target your_target_column
+
+*(Optional)* Score an unlabeled test file and export predictions.csv:
+python main.py --data application_train.csv --predict unseen_test.csv
