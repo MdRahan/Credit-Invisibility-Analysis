@@ -1,33 +1,25 @@
-# The Architecture of Credit Invisibility: Alternative Credit Scoring Model
+# Pricing the Invisible: A Machine Learning Prototype for Algorithmic Credit Scoring Beyond Formal Collateral
 
-## Project Overview
-This repository contains the technical implementation of the research paper "The Architecture of Credit Invisibility." The goal of this project is to demonstrate how "alternative data"—such as mobile financial service (MFS) patterns and demographic stability—can be used to predict the creditworthiness of "invisible" borrowers who lack formal banking documentation.
+## Overview
+This repository hosts the empirical prototype for the independent research paper *"Pricing the Invisible: A Machine Learning Prototype for Algorithmic Credit Scoring Beyond Formal Collateral."* 
 
-## Methodology
-The model utilizes a Random Forest Classifier to analyze a dataset of 307,511 samples. By synthesizing non-traditional features (Alternative Data), the model seeks to identify patterns of repayment that traditional collateral-based systems ignore.
+The project evaluates whether non-traditional behavioral and demographic proxies can predict creditworthiness for "credit-invisible" borrowers who lack formal banking histories.
 
-### Technical Stack:
-- Language: Python 3.x
-- Libraries: Pandas (Data Manipulation), Scikit-Learn (Machine Learning), Matplotlib/Seaborn (Data Visualization)
-- Model: Random Forest Classifier
-- Metric: AUC-ROC and Accuracy Score
-
-## Results
+## Benchmark Results (Home Credit Dataset — 307,511 Samples)
+- Model: Random Forest Classifier (`n_estimators=100`, `random_state=42`)
 - Accuracy: 91.70%
 - AUC-ROC: 0.6136
-- Key Findings: The model identified 'Days since birth' and 'Days of employment' as the most significant predictors of repayment, validating the hypothesis that stability is a reliable proxy for trust.
+- Key Predictors: Temporal stability features (`DAYS_BIRTH`, DAYS_EMPLOYED`) and loan structure (`AMT_ANNUITY, `AMT_CREDIT`) emerged as the strongest predictors of repayment.
 
-## How to Run
-1. Clone this repository.
-2. Upload the application_train.csv dataset to the root directory.
-3. Run the main.py script.
+!Feature Importance
 
-### 🚀 Quick Start Guide
-To verify the model's functionality without downloading the full 300k-row dataset:
-1. Download the sample_data.csv provided in this repository.
-2. In the main.py script, change the data loading line to: 
-   df = pd.read_csv('sample_data.csv')
-3. Run the script to see the model generate predictions and the Feature Importance grapresult.
-4. Make sure to change the file name in the code and match it with the actual file name you want to test(i.e. sample_data.csv) to get the result
+## Repository Contents
+- main.py: Schema-agnostic training, evaluation, and inference pipeline (preserves exact benchmark preprocessing on Home Credit data while supporting arbitrary unseen CSV datasets).
+- sample_data.csv: A 50-row synthetic toy dataset matching the benchmark schema for quick execution testing. *(Note: The full application_train.csv dataset is hosted on Kaggle due to file size limits).*
+- requirements.txt: Required Python dependencies.
 
-   
+## Quick Start
+
+### 1. Install Dependencies
+```bash
+pip install -r requirements.txt
