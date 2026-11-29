@@ -11,7 +11,7 @@ The project evaluates whether non-traditional behavioral and demographic proxies
 - AUC-ROC: 0.6136
 - Key Predictors: Temporal stability features (`DAYS_BIRTH`, DAYS_EMPLOYED`) and loan structure (`AMT_ANNUITY, `AMT_CREDIT`) emerged as the strongest predictors of repayment.
 
-!Feature Importance
+![Feature Importance](feature_importance.png)
 
 ## Repository Contents
 - main.py: Schema-agnostic training, evaluation, and inference pipeline (preserves exact benchmark preprocessing on Home Credit data while supporting arbitrary unseen CSV datasets).
