@@ -36,18 +36,18 @@ python main.py --data your_dataset.csv --target your_target_column
 *(Optional)* Score an unlabeled test file and export predictions.csv:
 python main.py --data application_train.csv --predict unseen_test.csv
 
-## Citation
+Citation
 
 If you reference this code or research paper, please cite:
 
 @misc{rahan2026creditinvisibility,
-  author = {Md Rahan},
+  author = {Rahan, Md. Rakibul Islam},
   title = {Pricing the Invisible: A Machine Learning Prototype for Algorithmic Credit Scoring Beyond Formal Collateral},
   year = {2026},
   publisher = {GitHub},
   url = {https://github.com/MdRahan/Credit-Invisibility-Analysis}
 }
 
-## License
+License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
