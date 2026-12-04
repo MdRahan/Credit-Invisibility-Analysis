@@ -45,7 +45,7 @@ If you reference this code or research paper, please cite:
   title = {Pricing the Invisible: A Machine Learning Prototype for Algorithmic Credit Scoring Beyond Formal Collateral},
   year = {2026},
   publisher = {GitHub},
-  url = {https://github.com/MdRahan/Credit-Invisibility-Analysis}
+  url = {https://github.com/MdRahan/Credit-Invisibility-Analysis.git}
 }
 
 ## License
