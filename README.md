@@ -1,41 +1,42 @@
 # Pricing the Invisible: A Machine Learning Prototype for Algorithmic Credit Scoring Beyond Formal Collateral
 
 ## Overview
-This repository hosts the empirical prototypes for the independent research paper *"Pricing the Invisible: A Machine Learning Prototype for Algorithmic Credit Scoring Beyond Formal Collateral"* and its methodological addendum addressing severe class imbalance (`91.92%` non-default vs. `8.08%` default).
+This repository hosts the empirical prototypes for *"Pricing the Invisible: A Machine Learning Prototype for Algorithmic Credit Scoring Beyond Formal Collateral"* and its leak-free methodological addendum addressing severe class imbalance (`91.92%` non-default vs. `8.08%` default).
 
-Both implementations are preserved in this repository for full reproducibility:
-- **`paper2_baseline_rf.py`**: Original standalone Random Forest baseline from Paper 2 (`91.70%` accuracy, `0.6136` ROC-AUC).
-- **`main.py`**: Upgraded, leakage-free benchmark pipeline comparing Baseline RF, RF + SMOTE, Cost-Sensitive XGBoost (`scale_pos_weight`), and XGBoost + SMOTE on identical `80/20` splits (`n_train = 246,008`, `n_test = 61,503`), plus full support for `sample_data.csv` and arbitrary unseen CSV datasets.
+Both versions are preserved for full reproducibility:
+- **`paper2_baseline_rf.py`**: Original standalone Paper 2 Random Forest implementation (`91.70%` accuracy, `0.6136` ROC-AUC).
+- **`main.py`**: Leak-free v4 benchmark pipeline featuring post-split training-only imputation and encoding, stratified `60/20/20` splitting (`n_train = 184,506`, `n_val = 61,502`, `n_test = 61,503`), mixed-type `SMOTENC` resampling, matched Random Forest hyperparameters (`max_depth=16`, `min_samples_leaf=5`), and validation-set threshold optimization—plus full support for `sample_data.csv` and arbitrary unseen CSV datasets.
 
 ---
 
-## Benchmark Results (Home Credit Dataset — 307,511 Samples)
+## Leak-Free Benchmark Results (Home Credit Dataset — 307,511 Samples)
+Evaluated on the untouched test split (`n = 61,503`; 9 non-bureau proxy features excluding formal credit scores `EXT_SOURCE_*`, sourced from Kaggle's [Home Credit Default Risk](https://www.kaggle.com/c/home-credit-default-risk) competition):
 
-| Model | Accuracy | ROC-AUC | PR-AUC | Default Precision | Default Recall | Default F1 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **RF (Paper 2 Baseline)** | 0.9170 | 0.6136 | 0.1147 | 0.1244 | 0.0053 | 0.0101 |
-| **RF + SMOTE** | 0.9195 | 0.6038 | 0.1193 | 0.6000 | 0.0006 | 0.0012 |
-| **XGBoost (Weighted)** | 0.6513 | **0.6684** | **0.1576** | 0.1308 | **0.5904** | **0.2142** |
-| **XGBoost + SMOTE** | 0.9156 | 0.6188 | 0.1247 | 0.2340 | 0.0214 | 0.0392 |
+| Model | Val Threshold | Accuracy | ROC-AUC | PR-AUC | Brier | Default Precision | Default Recall | Default F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **RF (Controlled Baseline)** | 0.109 | **0.7735** | 0.6547 | 0.1483 | **0.0722** | 0.1510 | 0.3905 | 0.2178 |
+| **RF + SMOTENC** | 0.549 | 0.7505 | 0.6359 | 0.1420 | 0.2065 | 0.1388 | 0.4018 | 0.2064 |
+| **XGBoost (Weighted)** | 0.564 | 0.7613 | **0.6687** | **0.1607** | 0.2198 | **0.1542** | **0.4363** | **0.2279** |
+| **XGBoost + SMOTENC** | 0.569 | 0.7679 | 0.6434 | 0.1475 | 0.2064 | 0.1462 | 0.3873 | 0.2123 |
 
 ### Key Empirical Findings
-1. **The Accuracy Paradox:** The Paper 2 Random Forest achieved `91.70%` accuracy by predicting the majority class almost exclusively, catching just `0.53%` of actual defaults (`F1 = 0.0101`).
-2. **Cost-Sensitive Learning Outperforms SMOTE:** Standard SMOTE degraded Random Forest ROC-AUC (`0.6038`) and yielded `2.14%` recall under XGBoost due to noisy interpolation across sparse one-hot categorical encodings. Directly penalizing minority errors via **Cost-Sensitive XGBoost** lifted ROC-AUC to **`0.6684`**, PR-AUC by **37.4%** (`0.1576`), and default recall over **110×** to **`59.04%`** (`F1 = 0.2142`).
-3. **Feature-Importance Contrast:** While baseline Random Forest favored continuous variables (`DAYS_BIRTH`, `DAYS_EMPLOYED`), Cost-Sensitive XGBoost surfaced structural socioeconomic predictors (`NAME_EDUCATION_TYPE_Higher education`, `NAME_INCOME_TYPE_Pensioner`, `NAME_INCOME_TYPE_Working`) alongside loan goods value and temporal stability.
+1. **Regularization & Validation Threshold Tuning Matter:** Matching RF capacity (`max_depth=16`, `min_samples_leaf=5`) and tuning the cutoff on validation data (`t = 0.109`) lifted baseline RF from `0.6136` to `0.6547` ROC-AUC (`39.05%` recall, `0.2178` F1) while maintaining the lowest calibration error (`Brier = 0.0722`).
+2. **Cost-Sensitive XGBoost Outperformed `SMOTENC`:** Even using mixed-type `SMOTENC` prior to one-hot encoding, resampling degraded ROC-AUC, PR-AUC, and F1 for both RF and XGBoost while degrading probability calibration (`Brier` ~ `0.2065`). Cost-sensitive XGBoost (`scale_pos_weight = 11.39`) achieved the top **ROC-AUC (`0.6687`)**, **PR-AUC (`0.1607`)**, and **Default F1 (`0.2279`)**.
+3. **Ranking vs. Calibration Trade-Off:** Cost-sensitive weighting improved discrimination at the expense of probability calibration (`Brier = 0.2198` vs. RF's `0.0722`), motivating post-hoc calibration alongside SHAP stability and fairness audits in follow-up work.
 
 ### ROC & Precision-Recall Comparison
 ![ROC and PR Curve Comparison](roc_pr_comparison.png)
 
-### Feature Importance: Cost-Sensitive XGBoost (Addendum) vs. Baseline Random Forest (Paper 2)
+### Feature Importance: Cost-Sensitive XGBoost (v4) vs. Baseline Random Forest (Paper 2)
 ![XGBoost Feature Importance](feature_importance.png)
 ![Baseline RF Feature Importance](feature_importance_rf_baseline.png)
 
 ---
 
 ## Repository Contents
-- `main.py`: Updated 4-model benchmark (`RF`, `RF+SMOTE`, `XGBoost Weighted`, `XGBoost+SMOTE`) and schema-agnostic CLI/inference pipeline.
+- `main.py`: Leak-free v4 benchmark (`RF`, `RF+SMOTENC`, `XGBoost Weighted`, `XGBoost+SMOTENC`) and schema-agnostic CLI/inference pipeline.
 - `paper2_baseline_rf.py`: Preserved standalone Paper 2 Random Forest implementation.
-- `model_comparison.csv`: Full numerical output summary from the 307,511-sample run.
+- `model_comparison.csv`: Exact numerical metrics from the 307,511-sample leak-free run.
 - `sample_data.csv`: 50-row toy dataset matching the benchmark schema for instant testing. *(The full `application_train.csv` dataset is hosted on Kaggle due to file size limits).*
 - `requirements.txt`: Required Python dependencies.
 
@@ -53,7 +54,8 @@ pip install -r requirements.txt
 python main.py
 ```
 
-### 3. Reproduce Full 4-Model Benchmark (Requires Kaggle's `application_train.csv`)
+### 3. Reproduce Full Leak-Free Benchmark (Requires Kaggle's `application_train.csv`)
+Place `application_train.csv` in the root directory and run:
 ```bash
 python main.py --data application_train.csv
 ```
