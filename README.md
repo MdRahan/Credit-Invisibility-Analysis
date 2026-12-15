@@ -70,3 +70,8 @@ python paper2_baseline_rf.py --data application_train.csv
 python main.py --data your_dataset.csv --target your_target_column
 python main.py --data application_train.csv --predict unseen_test.csv
 ```
+
+
+## License
+
+This Project is licensed under the MIT License. Check the Licence file for more info.
