@@ -74,4 +74,4 @@ python main.py --data application_train.csv --predict unseen_test.csv
 
 ## License
 
-This Project is licensed under the MIT License. Check the Licence file for more info.
+This Project is licensed under MIT License. Check the Licence file for more info.
